@@ -1,0 +1,19 @@
+FOTO SOPRALLUOGHI — pacchetto web app
+
+CONTENUTO
+- index.html: applicazione
+- manifest.webmanifest: impostazioni installazione
+- sw.js: cache offline di base
+
+COME USARLA
+1. Pubblica TUTTI i file su un hosting HTTPS (ad esempio GitHub Pages o Netlify).
+2. Apri l'indirizzo HTTPS in Safari su iPhone.
+3. Tocca Condividi > Aggiungi alla schermata Home.
+4. Avvia l'icona "Foto sopralluoghi".
+
+NOTE IMPORTANTI
+- Non è possibile installare questa app direttamente aprendo il file HTML: per fotocamera, condivisione e installazione PWA serve un indirizzo HTTPS.
+- "Scatta foto" apre il selettore/fotocamera di iOS. In base alla versione di iOS, dopo ogni scatto potrebbe essere necessario tornare all'app e premere di nuovo.
+- Il pulsante di condivisione passa tutte le immagini selezionate alla scheda Condividi di iOS. Scegli WhatsApp e poi il gruppo "Foto sopralluoghi"; iOS/WhatsApp possono richiedere conferma.
+- La selezione multipla dipende dal supporto di condivisione file del browser e di WhatsApp.
+- Le immagini sono conservate temporaneamente nella pagina e non vengono caricate su un server.

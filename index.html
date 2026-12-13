@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#176b45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Foto sopralluoghi">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Foto sopralluoghi</title>
+<style>
+:root{color-scheme:light;--green:#176b45;--bg:#f3f6f4;--ink:#17231c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:620px;margin:auto;padding:20px 16px calc(28px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:18px 8px 22px}header .tree{font-size:38px}h1{font-size:25px;margin:8px 0 4px}p.sub{color:#607067;margin:0;font-size:14px}
+.panel{background:white;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 2px 12px #163d2810}
+.counter{display:flex;align-items:center;justify-content:space-between;font-weight:650;margin-bottom:12px}
+#count{background:#e5f3eb;color:var(--green);padding:6px 12px;border-radius:999px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,.filelabel{border:0;border-radius:14px;padding:15px 12px;font-size:16px;font-weight:650;cursor:pointer;text-align:center}
+.primary{background:var(--green);color:white}.secondary{background:#e8eee9;color:#203b2c}.send{width:100%;margin-top:12px;background:#087d43;color:white;padding:17px}
+button:disabled{opacity:.42;cursor:not-allowed}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#e8eee9}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile button{position:absolute;top:5px;right:5px;padding:5px 8px;background:#111c;color:white;border-radius:20px;font-size:13px}
+.hint{font-size:13px;color:#637168;line-height:1.45;margin:12px 2px 0}
+#status{font-size:14px;color:#53645a;margin-top:10px;min-height:20px}
+footer{text-align:center;color:#718078;font-size:12px;padding:10px}
+input{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><div class="tree">🌳</div><h1>Foto sopralluoghi</h1><p class="sub">Raccogli più fotografie e inviale insieme</p></header>
+<section class="panel">
+ <div class="counter"><span>Fotografie raccolte</span><span id="count">0 foto</span></div>
+ <div class="actions">
+  <button class="primary" id="cameraBtn">📷 Scatta foto</button>
+  <button class="secondary" id="galleryBtn">🖼️ Scegli dalla galleria</button>
+ </div>
+ <input id="cameraInput" type="file" accept="image/*" capture="environment" multiple>
+ <input id="galleryInput" type="file" accept="image/*" multiple>
+ <p class="hint">Usa “Scatta foto” per aprire la fotocamera dell'iPhone. Dopo ogni scatto puoi tornare qui e scattare ancora. Le immagini restano in questa pagina finché non la chiudi o ricarichi.</p>
+</section>
+<section class="panel">
+ <div class="counter"><span>Anteprima</span><button class="secondary" id="clearBtn" style="padding:8px 11px;font-size:13px">Svuota</button></div>
+ <div id="grid"></div>
+ <div id="empty" class="hint">Non hai ancora aggiunto fotografie.</div>
+ <button class="send" id="shareBtn" disabled>Invia tutte le foto su WhatsApp</button>
+ <div id="status" role="status"></div>
+</section>
+<footer>Le foto vengono condivise solo quando premi il pulsante di invio.</footer>
+</main>
+<script>
+const photos=[];
+const cameraInput=document.getElementById('cameraInput');
+const galleryInput=document.getElementById('galleryInput');
+const grid=document.getElementById('grid');
+const count=document.getElementById('count');
+const empty=document.getElementById('empty');
+const shareBtn=document.getElementById('shareBtn');
+const status=document.getElementById('status');
+
+document.getElementById('cameraBtn').onclick=()=>cameraInput.click();
+document.getElementById('galleryBtn').onclick=()=>galleryInput.click();
+cameraInput.onchange=e=>{addFiles(e.target.files);e.target.value='';};
+galleryInput.onchange=e=>{addFiles(e.target.files);e.target.value='';};
+
+function addFiles(files){
+ const selected=[...files].filter(f=>f.type.startsWith('image/'));
+ selected.forEach(f=>photos.push({file:f,url:URL.createObjectURL(f)}));
+ render();
+ status.textContent=selected.length ? `${selected.length} foto aggiunte.` : '';
+}
+function render(){
+ grid.innerHTML='';
+ photos.forEach((p,i)=>{
+  const tile=document.createElement('div');tile.className='tile';
+  const img=document.createElement('img');img.src=p.url;img.alt=`Foto ${i+1}`;
+  const del=document.createElement('button');del.type='button';del.textContent='✕';del.setAttribute('aria-label',`Elimina foto ${i+1}`);
+  del.onclick=()=>{URL.revokeObjectURL(p.url);photos.splice(i,1);render();};
+  tile.append(img,del);grid.append(tile);
+ });
+ count.textContent=`${photos.length} ${photos.length===1?'foto':'foto'}`;
+ empty.style.display=photos.length?'none':'block';
+ shareBtn.disabled=!photos.length;
+}
+document.getElementById('clearBtn').onclick=()=>{
+ photos.forEach(p=>URL.revokeObjectURL(p.url));photos.length=0;render();status.textContent='Raccolta svuotata.';
+};
+shareBtn.onclick=async()=>{
+ if(!photos.length)return;
+ const files=photos.map((p,i)=>new File([p.file],`sopralluogo_${String(i+1).padStart(2,'0')}.${(p.file.type.split('/')[1]||'jpg').replace('jpeg','jpg')}`,{type:p.file.type}));
+ try{
+  if(navigator.canShare && navigator.canShare({files})){
+   await navigator.share({files,title:'Foto sopralluogo',text:'Fotografie del sopralluogo'});
+   status.textContent='Condivisione completata o passata all’app scelta.';
+  }else{
+   status.textContent='Questo iPhone/browser non supporta la condivisione multipla da questa pagina. Prova con Safari aggiornato.';
+  }
+ }catch(err){
+  if(err.name==='AbortError')status.textContent='Condivisione annullata.';
+  else status.textContent='Impossibile condividere le foto: '+err.message;
+ }
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
